@@ -4,12 +4,24 @@ class MoviesController < ApplicationController
   # GET /movies or /movies.json
   def index
     @all_ratings = Movie.all_ratings
+
+    if params[:ratings].present? || params[:sort_by].present? || params[:commit].present?
+      session[:ratings] = params[:ratings]
+      session[:sort_by] = params[:sort_by]
+    elsif session[:ratings].present? || session[:sort_by].present?
+      redirect_to movies_path(ratings: session[:ratings], sort_by: session[:sort_by])
+      return
+    end
+
     if params[:ratings].present?
       @ratings_to_show = params[:ratings].keys
     else
       @ratings_to_show = @all_ratings
     end
+
+    @sort_by = params[:sort_by]
     @movies = Movie.with_ratings(@ratings_to_show)
+    @movies = @movies.order(@sort_by) if @sort_by.present?
   end
 
   # GET /movies/1 or /movies/1.json
